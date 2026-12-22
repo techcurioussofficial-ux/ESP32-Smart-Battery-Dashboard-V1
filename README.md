@@ -29,10 +29,6 @@ The dashboard can be accessed from a smartphone, tablet, or computer connected t
 
 ### Circuit Wiring Diagram
 ![ESP32 Smart Battery Dashboard Wiring Diagram](Wiring-Diagram.png)
-
-### Web Dashboard
-![ESP32 Smart Battery Dashboard Web Preview](Images/Dashboard-Preview.png)
-
 ---
 
 ## 🛠️ Components Required
