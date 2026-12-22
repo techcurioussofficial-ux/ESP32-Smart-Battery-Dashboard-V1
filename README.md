@@ -48,29 +48,116 @@ The dashboard can be accessed using a smartphone, tablet, or computer connected 
 | Jumper Wires | As required |
 | USB Cable | 1 |
 
-## 🔌 Circuit Connections
+## 🔌 Circuit Connections & Wiring Guide
 
-### 1. Battery Voltage Measurement
+Follow the connections carefully to build the ESP32 Smart Battery Dashboard.
 
-A resistor voltage divider is used to reduce the battery voltage to a safe level for the ESP32 ADC input.
+### 🧰 Components Required
+
+| Component | Quantity |
+|---|---:|
+| ESP32 Development Board | 1 |
+| TP4056 Charging Module | 1 |
+| 18650 Li-ion Battery | 1 |
+| 2KΩ Resistor | 1 |
+| 1KΩ Resistor | 3 |
+| Jumper Wires | As required |
+
+### 1. Battery to TP4056 Charging Module
+
+Connect the 18650 Li-ion battery to the TP4056 module as follows:
+
+| 18650 Battery | TP4056 Module |
+|---|---|
+| Positive (+) | B+ |
+| Negative (-) | B- |
+
+The TP4056 module is used to charge the 18650 battery.
+
+### 2. Battery Voltage Measurement (GPIO 34)
+
+A resistor voltage divider is used to measure the battery voltage safely through the ESP32 ADC pin.
+
+**Connections:**
+
+| From | To |
+|---|---|
+| TP4056 OUT+ | One end of 2KΩ resistor |
+| Other end of 2KΩ resistor | ESP32 GPIO 34 |
+| ESP32 GPIO 34 | One end of 1KΩ resistor |
+| Other end of 1KΩ resistor | GND |
+
+**Voltage Divider Diagram:**
+
+```text
+TP4056 OUT+
+     |
+   [2KΩ]
+     |
+     +---------- GPIO 34 (ESP32)
+     |
+   [1KΩ]
+     |
+    GND
+```
+
+### 3. Charger Detection (GPIO 35)
+
+The charger detection circuit uses two 1KΩ resistors to provide a divided voltage signal to ESP32 GPIO 35.
+
+**Connections:**
+
+| From | To |
+|---|---|
+| TP4056 IN+ | One end of first 1KΩ resistor |
+| Other end of first 1KΩ resistor | ESP32 GPIO 35 |
+| ESP32 GPIO 35 | One end of second 1KΩ resistor |
+| Other end of second 1KΩ resistor | GND |
+
+**Charger Detection Diagram:**
+
+```text
+TP4056 IN+
+     |
+   [1KΩ]
+     |
+     +---------- GPIO 35 (ESP32)
+     |
+   [1KΩ]
+     |
+    GND
+```
+
+### 4. Common Ground Connections
+
+Connect all ground points together to establish a common reference.
 
 | Component | Connection |
 |---|---|
-| Battery Positive (+) | 2KΩ Resistor |
-| 2KΩ Resistor Other End | GPIO34 and 1KΩ Resistor |
-| 1KΩ Resistor Other End | GND |
+| TP4056 GND | Common GND |
 | Battery Negative (-) | Common GND |
+| ESP32 GND | Common GND |
 
-### 2. Charging Status Detection
+### 5. ESP32 Pin Mapping
 
-| Component | ESP32 |
+| Function | ESP32 Pin |
 |---|---|
-| Charger Detection Output | GPIO35 |
-| Charger Detection GND | Common GND |
+| Battery Voltage Measurement | GPIO 34 |
+| Charger Detection | GPIO 35 |
+| Common Ground | GND |
 
-**Important:** Use a compatible charger-detection circuit or logic-level output. Never connect battery or charger voltage directly to an ESP32 GPIO pin.
+### ⚡ Important Electrical Notes
 
-### 3. Common Ground
+- Always check the resistor connections before powering the circuit.
+- Never apply battery voltage directly to ESP32 GPIO pins.
+- Use the resistor voltage dividers for ADC measurements.
+- Ensure the voltage at GPIO 34 and GPIO 35 remains within the ESP32 ADC input limits (maximum 3.3V).
+- Use a protected 18650 battery and a suitable charging arrangement.
+- Verify the TP4056 module's OUT+, OUT-, B+ and B- terminals before connecting the circuit.
+
+**Note:** The TP4056 charging module and battery protection arrangement can vary between module versions. Verify the actual module terminals and circuit before powering the ESP32.
+
+### 3 Common Ground
 
 Connect the grounds of the ESP32, battery circuit, and charger detection circuit together.
 
