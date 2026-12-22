@@ -25,13 +25,13 @@ The dashboard can be accessed from a smartphone, tablet, or computer connected t
 ## 📸 Project Preview
 
 ### Project Setup
-![Project Setup](Images/Project-Setup.png)
+![ESP32 Smart Battery Dashboard Project Setup](Project%20Setup.png)
 
 ### Circuit Wiring Diagram
-![Wiring Diagram](Images/Wiring-Diagram.png)
+![ESP32 Smart Battery Dashboard Wiring Diagram](Wiring-Diagram.png)
 
 ### Web Dashboard
-![Dashboard Preview](Images/Dashboard-Preview.png)
+![ESP32 Smart Battery Dashboard Web Preview](Images/Dashboard-Preview.png)
 
 ---
 
