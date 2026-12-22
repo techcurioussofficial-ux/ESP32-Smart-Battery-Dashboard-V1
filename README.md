@@ -9,6 +9,19 @@ The dashboard can be accessed from a smartphone, tablet, or computer connected t
 🌐 Website: https://www.techcurious.in/
 
 ---
+---
+
+## 🚀 PCB Design & Manufacturing Partner – JLCPCB
+
+If you're planning to build a similar battery monitoring project and want to bring multiple circuit modules together on a custom PCB, you can consider [JLCPCB](https://jlcpcb.com/?from=techcurious) for PCB layout, fabrication, and assembly services.
+
+Its PCB layout service can also help turn your circuit requirements into a board design ready for manufacturing.
+
+If you're reading this project and would like to try the service, you can use the **$105 PCB Layout Coupon** to get started:
+
+**[Claim Your $105 PCB Layout Coupon](https://jlcpcb.com/promotion/1776849103?from=techcurious_coupon)**
+
+---
 
 ## ✨ Features
 
@@ -26,6 +39,14 @@ The dashboard can be accessed from a smartphone, tablet, or computer connected t
 
 ### Project Setup
 ![ESP32 Smart Battery Dashboard Project Setup](Project%20Setup.png)
+
+### 🎬 Project Video Demo
+
+Watch the ESP32 Smart Battery Dashboard in action!
+
+**[▶️ Watch the Project Video on Instagram](https://www.instagram.com/reel/Dg_UO_Qu_jP/)**
+
+---
 
 ### Circuit Wiring Diagram
 ![ESP32 Smart Battery Dashboard Wiring Diagram](Wiring-Diagram.png)
