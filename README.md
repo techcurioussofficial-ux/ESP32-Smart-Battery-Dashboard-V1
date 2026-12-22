@@ -1,8 +1,8 @@
 # 🔋 ESP32 Smart Battery Dashboard V1
 
-A wireless smart battery monitoring system built using an ESP32. This project monitors battery voltage, estimates battery percentage, detects charging status, and displays real-time information through a responsive web-based dashboard.
+A wireless battery monitoring system built using an ESP32. This project monitors battery voltage, estimates battery percentage, detects whether the charger is connected, and displays real-time information on a responsive web dashboard.
 
-The dashboard can be accessed using a smartphone, tablet, or computer connected to the same Wi-Fi network. No separate mobile application is required.
+The dashboard can be accessed from a smartphone, tablet, or computer connected to the same Wi-Fi network. No separate mobile application is required.
 
 **Project by TechCurious**
 
@@ -14,7 +14,7 @@ The dashboard can be accessed using a smartphone, tablet, or computer connected 
 
 - 🔋 Real-time battery voltage monitoring
 - 📊 Estimated battery percentage
-- ⚡ Charging status detection
+- ⚡ Charger connection detection
 - 🌐 Wireless web-based dashboard
 - 📱 Mobile, tablet, and desktop compatible
 - 🔄 Automatic live data updates
@@ -40,54 +40,34 @@ The dashboard can be accessed using a smartphone, tablet, or computer connected 
 | Component | Quantity |
 |---|---:|
 | ESP32 Development Board | 1 |
-| Battery / Power Supply | 1 |
-| 2KΩ Resistor | 1 |
-| 1KΩ Resistors | As required |
-| Charger Detection Circuit | 1 |
-| Breadboard | 1 |
-| Jumper Wires | As required |
-| USB Cable | 1 |
-
-## 🔌 Circuit Connections & Wiring Guide
-
-Follow the connections carefully to build the ESP32 Smart Battery Dashboard.
-
-### 🧰 Components Required
-
-| Component | Quantity |
-|---|---:|
-| ESP32 Development Board | 1 |
-| TP4056 Charging Module | 1 |
+| TP4056 Charging Module (with battery protection) | 1 |
 | 18650 Li-ion Battery | 1 |
 | 2KΩ Resistor | 1 |
 | 1KΩ Resistor | 3 |
+| Breadboard | 1 |
 | Jumper Wires | As required |
+| USB Cable | 1 |
+| 5V Boost Converter (only for battery-powered use) | 1 |
+
+## 🔌 Circuit Connections & Wiring Guide
 
 ### 1. Battery to TP4056 Charging Module
-
-Connect the 18650 Li-ion battery to the TP4056 module as follows:
 
 | 18650 Battery | TP4056 Module |
 |---|---|
 | Positive (+) | B+ |
 | Negative (-) | B- |
 
-The TP4056 module is used to charge the 18650 battery.
+> ⚠️ Connect the battery negative **only to B-**. Do not connect it to the common ground, as this can bypass the module's battery protection.
 
 ### 2. Battery Voltage Measurement (GPIO 34)
-
-A resistor voltage divider is used to measure the battery voltage safely through the ESP32 ADC pin.
-
-**Connections:**
 
 | From | To |
 |---|---|
 | TP4056 OUT+ | One end of 2KΩ resistor |
 | Other end of 2KΩ resistor | ESP32 GPIO 34 |
 | ESP32 GPIO 34 | One end of 1KΩ resistor |
-| Other end of 1KΩ resistor | GND |
-
-**Voltage Divider Diagram:**
+| Other end of 1KΩ resistor | Common GND |
 
 ```text
 TP4056 OUT+
@@ -101,20 +81,18 @@ TP4056 OUT+
     GND
 ```
 
+At 4.2V battery voltage, GPIO 34 receives about 1.4V. In code:
+
+`Battery Voltage = GPIO 34 Voltage × 3`
+
 ### 3. Charger Detection (GPIO 35)
-
-The charger detection circuit uses two 1KΩ resistors to provide a divided voltage signal to ESP32 GPIO 35.
-
-**Connections:**
 
 | From | To |
 |---|---|
 | TP4056 IN+ | One end of first 1KΩ resistor |
 | Other end of first 1KΩ resistor | ESP32 GPIO 35 |
 | ESP32 GPIO 35 | One end of second 1KΩ resistor |
-| Other end of second 1KΩ resistor | GND |
-
-**Charger Detection Diagram:**
+| Other end of second 1KΩ resistor | Common GND |
 
 ```text
 TP4056 IN+
@@ -128,17 +106,25 @@ TP4056 IN+
     GND
 ```
 
-### 4. Common Ground Connections
+At 5V input, GPIO 35 receives about 2.5V. This is very close to the ESP32 digital HIGH limit, so read it with `analogRead()` and a threshold (for example, above 1.5V means the charger is connected) instead of `digitalRead()`.
 
-Connect all ground points together to establish a common reference.
+> This detects that charger power is connected. It does not tell whether the battery is fully charged.
+
+### 4. Common Ground Connections
 
 | Component | Connection |
 |---|---|
-| TP4056 GND | Common GND |
-| Battery Negative (-) | Common GND |
+| TP4056 OUT- | Common GND |
 | ESP32 GND | Common GND |
+| Lower 1KΩ resistor of both dividers | Common GND |
 
-### 5. ESP32 Pin Mapping
+### 5. Powering the ESP32
+
+- **For testing and uploading:** power the ESP32 through its USB cable.
+- **For battery-powered use:** connect TP4056 OUT+ and OUT- to a 5V boost converter, then connect the converter output to the ESP32 5V/VIN and GND pins.
+- Never connect the battery directly to the 3V3 pin.
+
+### 6. ESP32 Pin Mapping
 
 | Function | ESP32 Pin |
 |---|---|
@@ -148,46 +134,30 @@ Connect all ground points together to establish a common reference.
 
 ### ⚡ Important Electrical Notes
 
-- Always check the resistor connections before powering the circuit.
-- Never apply battery voltage directly to ESP32 GPIO pins.
-- Use the resistor voltage dividers for ADC measurements.
-- Ensure the voltage at GPIO 34 and GPIO 35 remains within the ESP32 ADC input limits (maximum 3.3V).
-- Use a protected 18650 battery and a suitable charging arrangement.
-- Verify the TP4056 module's OUT+, OUT-, B+ and B- terminals before connecting the circuit.
-
-**Note:** The TP4056 charging module and battery protection arrangement can vary between module versions. Verify the actual module terminals and circuit before powering the ESP32.
-
-### 3 Common Ground
-
-Connect the grounds of the ESP32, battery circuit, and charger detection circuit together.
+- Check all resistor connections and battery polarity before powering the circuit.
+- Never apply battery or 5V voltage directly to ESP32 GPIO pins.
+- Ensure the voltage at GPIO 34 and GPIO 35 never exceeds 3.3V.
+- TP4056 module versions differ. Verify the B+, B-, OUT+ and OUT- terminals on your module.
+- Basic TP4056 modules have no load sharing, so a running load can affect charge termination. Switch off the load while charging, or use a load-sharing circuit.
+- The voltage divider stays connected to the battery and draws about 1.4mA continuously. Disconnect it during long storage.
 
 ---
 
 ## 💻 Software Requirements
 
 - Arduino IDE
-- ESP32 Board Package
-- ESP32 Wi-Fi Library
-- ESP32 WebServer Library
+- ESP32 Board Package by Espressif Systems (includes the `WiFi` and `WebServer` libraries)
 - USB Serial Driver (if required)
 
 ## ⚙️ Installation & Setup
 
 ### Step 1: Install Arduino IDE
 
-Download Arduino IDE:
-
-https://www.arduino.cc/en/software
+Download it from https://www.arduino.cc/en/software
 
 ### Step 2: Install ESP32 Board Package
 
-Open Arduino IDE.
-
-Go to:
-
-File → Preferences → Additional Boards Manager URLs
-
-Add the following URL:
+Go to **File → Preferences → Additional Boards Manager URLs** and add:
 
 `https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json`
 
@@ -195,93 +165,72 @@ Then:
 
 1. Open Boards Manager.
 2. Search for ESP32.
-3. Install ESP32 by Espressif Systems.
-4. Select ESP32 Dev Module.
+3. Install **esp32 by Espressif Systems**.
 
 ### Step 3: Download Project Code
 
-Clone or download this repository.
+Clone or download this repository and open:
 
-Open:
-
-`Code/Smart_Battery_Dashboard.ino`
+`Code/Smart_Battery_Dashboard/Smart_Battery_Dashboard.ino`
 
 ### Step 4: Configure Wi-Fi
-
-Update your Wi-Fi credentials in the Arduino sketch:
 
 ```cpp
 const char* WIFI_SSID = "YOUR-WIFI-NAME";
 const char* WIFI_PASSWORD = "YOUR-WIFI-PASSWORD";
 ```
 
-Replace the placeholder values with your actual Wi-Fi credentials.
+Replace the placeholders with your Wi-Fi credentials. The ESP32 supports only **2.4GHz** Wi-Fi.
 
 ### Step 5: Select Board and Port
 
-- Board: ESP32 Dev Module
-- Select the correct COM Port.
-- Connect ESP32 using a USB cable.
+1. Connect the ESP32 using a USB cable.
+2. Select board **ESP32 Dev Module**.
+3. Select the correct COM port.
 
 ### Step 6: Upload the Code
 
-Click Upload in Arduino IDE and wait for the upload to complete.
+Click **Upload** and wait for it to complete.
 
 ### Step 7: Open the Dashboard
 
-1. Open Serial Monitor.
-2. Set baud rate to 115200.
-3. Wait for the ESP32 to connect to Wi-Fi.
-4. Find the IP address printed in Serial Monitor.
-5. Open that IP address in your phone or computer browser.
-6. Make sure both devices are connected to the same Wi-Fi network.
-
-Your Smart Battery Dashboard is now ready!
+1. Open Serial Monitor and set the baud rate to 115200.
+2. Wait for the ESP32 to connect to Wi-Fi.
+3. Open the printed IP address in your phone or computer browser.
+4. Make sure both devices are on the same Wi-Fi network.
 
 ---
 
 ## 📊 Dashboard Information
 
-The web dashboard displays:
-
 | Parameter | Description |
 |---|---|
 | Battery Voltage | Current measured battery voltage |
 | Battery Percentage | Estimated battery charge level |
-| Charging Status | Indicates charging condition |
+| Charger Status | Charger connected or disconnected |
 | Battery Animation | Visual representation of battery level |
 
 ## ⚡ How It Works
 
-1. The battery supplies voltage to the resistor divider circuit.
-2. The voltage divider scales the battery voltage for the ESP32 ADC.
-3. ESP32 reads the analog voltage through GPIO34.
-4. The charging detection circuit provides a status signal to GPIO35.
-5. ESP32 processes the readings and estimates battery percentage.
-6. The ESP32 connects to Wi-Fi and starts a web server.
-7. The browser dashboard requests updated data and displays the readings.
+1. The voltage divider scales the battery voltage for the ESP32 ADC.
+2. The ESP32 reads this voltage on GPIO 34.
+3. The charger detection divider sends a signal to GPIO 35.
+4. The ESP32 calculates the battery voltage and estimates the percentage.
+5. It connects to Wi-Fi and runs a web server.
+6. The browser dashboard requests updated data and displays it.
 
 ## 🔧 Troubleshooting
 
 | Problem | Possible Solution |
 |---|---|
-| Battery voltage shows 0V | Check the voltage divider and GPIO34 connection. |
-| Incorrect voltage reading | Verify resistor values and ADC calibration. |
-| ESP32 cannot connect to Wi-Fi | Check SSID and password. |
+| Battery voltage shows 0V | Check the voltage divider, common ground and GPIO 34. |
+| Incorrect voltage reading | Verify resistor values and calibrate the ADC. |
+| ESP32 cannot connect to Wi-Fi | Check SSID, password and use 2.4GHz Wi-Fi. |
 | Dashboard does not open | Ensure both devices use the same network. |
-| Charging status is incorrect | Check GPIO35 and the detection circuit. |
-| Upload error | Verify board selection and COM port. |
+| Charger status is incorrect | Check GPIO 35, the divider and the threshold in code. |
+| Upload error | Verify board and COM port selection. |
 
-## ⚠️ Safety Precautions
-
-- Never connect a battery directly to an ESP32 ADC pin.
-- Always use an appropriate resistor voltage divider.
-- Ensure ADC input voltage remains below 3.3V.
-- Verify resistor connections before powering the circuit.
-- Use a suitable battery charging and protection circuit.
-- Double-check polarity before connecting the battery.
-
-**Note:** Battery percentage is an estimated value based on voltage and should be calibrated according to the battery chemistry. It is not a precision fuel gauge.
+**Note:** Battery percentage is an estimate based on voltage and should be calibrated for your battery. It is not a precision fuel gauge.
 
 ## 📁 Repository Structure
 
@@ -289,7 +238,8 @@ The web dashboard displays:
 ESP32-Smart-Battery-Dashboard-V1/
 │
 ├── Code/
-│   └── Smart_Battery_Dashboard.ino
+│   └── Smart_Battery_Dashboard/
+│       └── Smart_Battery_Dashboard.ino
 │
 ├── Images/
 │   ├── Project-Setup.png
@@ -304,7 +254,6 @@ ESP32-Smart-Battery-Dashboard-V1/
 
 - DIY battery monitoring systems
 - ESP32 IoT experiments
-- Battery voltage monitoring
 - Wireless electronics projects
 - Embedded systems learning
 - Educational engineering projects
